@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz — Reprodução Animal | Patologias do SRM e SRF</title>
+<style>
+  :root {
+    --azul-escuro: #0d2b5e;
+    --azul-medio: #1a4a9e;
+    --azul-claro: #2e6fd4;
+    --azul-muito-claro: #dbeafe;
+    --azul-fundo: #eff6ff;
+    --branco: #ffffff;
+    --cinza-claro: #f1f5f9;
+    --cinza-texto: #475569;
+    --verde: #16a34a;
+    --vermelho: #dc2626;
+    --amarelo: #f59e0b;
+    --sombra: 0 4px 24px rgba(13,43,94,0.13);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--azul-fundo);
+    min-height: 100vh;
+    color: var(--azul-escuro);
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    background: linear-gradient(135deg, var(--azul-escuro) 0%, var(--azul-medio) 100%);
+    color: var(--branco);
+    padding: 18px 24px 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: var(--sombra);
+  }
+  .header-icon {
+    font-size: 2rem;
+    background: rgba(255,255,255,0.15);
+    border-radius: 12px;
+    width: 52px; height: 52px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .header-text h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.01em; }
+  .header-text p { font-size: 0.82rem; opacity: 0.82; margin-top: 2px; }
+  .badge {
+    margin-left: auto;
+    background: rgba(255,255,255,0.18);
+    border: 1.5px solid rgba(255,255,255,0.35);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  /* ===== TELAS ===== */
+  .screen { display: none; }
+  .screen.active { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: calc(100vh - 80px); padding: 24px 16px; }
+
+  /* ===== CARD ===== */
+  .card {
+    background: var(--branco);
+    border-radius: 18px;
+    box-shadow: var(--sombra);
+    padding: 32px 28px;
+    width: 100%;
+    max-width: 620px;
+  }
+
+  /* ===== TELA INICIAL ===== */
+  #tela-inicio .card { text-align: center; }
+  .inicio-icon { font-size: 3.5rem; margin-bottom: 10px; }
+  .inicio-titulo { font-size: 1.35rem; font-weight: 800; color: var(--azul-escuro); margin-bottom: 6px; }
+  .inicio-sub { font-size: 0.9rem; color: var(--cinza-texto); margin-bottom: 24px; }
+  .info-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    margin-bottom: 24px;
+  }
+  .info-item {
+    background: var(--azul-fundo);
+    border: 1.5px solid var(--azul-muito-claro);
+    border-radius: 10px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .info-item .label { font-size: 0.72rem; color: var(--cinza-texto); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 3px; }
+  .info-item .valor { font-size: 1.1rem; font-weight: 700; color: var(--azul-medio); }
+  .form-group { text-align: left; margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--azul-escuro); margin-bottom: 6px; }
+  .form-group input {
+    width: 100%; padding: 11px 14px;
+    border: 2px solid var(--azul-muito-claro);
+    border-radius: 10px; font-size: 0.97rem;
+    outline: none; transition: border-color 0.2s;
+    color: var(--azul-escuro);
+  }
+  .form-group input:focus { border-color: var(--azul-claro); }
+  .aviso-ja-feito {
+    background: #fef2f2; border: 1.5px solid #fca5a5;
+    border-radius: 10px; padding: 12px 16px;
+    font-size: 0.88rem; color: #991b1b;
+    display: none; margin-bottom: 14px;
+  }
+
+  /* ===== BOTÕES ===== */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 13px 28px; border-radius: 12px; border: none;
+    font-size: 1rem; font-weight: 700; cursor: pointer;
+    transition: all 0.18s; letter-spacing: 0.02em;
+    width: 100%;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--azul-medio), var(--azul-claro));
+    color: var(--branco);
+    box-shadow: 0 4px 14px rgba(30,90,200,0.3);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(30,90,200,0.4); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .btn-outline {
+    background: var(--branco); color: var(--azul-medio);
+    border: 2px solid var(--azul-claro);
+  }
+  .btn-outline:hover { background: var(--azul-fundo); }
+  .btn-sm { padding: 8px 18px; font-size: 0.88rem; width: auto; }
+
+  /* ===== TELA QUIZ ===== */
+  #tela-quiz { padding: 16px; }
+  #tela-quiz .card { max-width: 700px; }
+  .quiz-top {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px; flex-wrap: wrap; gap: 8px;
+  }
+  .progresso-label { font-size: 0.82rem; color: var(--cinza-texto); font-weight: 600; }
+  .timer-box {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--azul-fundo); border: 2px solid var(--azul-muito-claro);
+    border-radius: 20px; padding: 5px 14px;
+    font-size: 0.95rem; font-weight: 700; color: var(--azul-medio);
+    transition: all 0.3s;
+  }
+  .timer-box.urgente { background: #fef2f2; border-color: #fca5a5; color: var(--vermelho); }
+  .barra-progresso {
+    width: 100%; height: 7px;
+    background: var(--azul-muito-claro); border-radius: 10px;
+    margin-bottom: 20px; overflow: hidden;
+  }
+  .barra-progresso-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--azul-medio), var(--azul-claro));
+    border-radius: 10px; transition: width 0.3s;
+  }
+  .categoria-tag {
+    display: inline-block;
+    background: var(--azul-muito-claro);
+    color: var(--azul-medio);
+    font-size: 0.73rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 3px 10px; border-radius: 20px;
+    margin-bottom: 10px;
+  }
+  .pergunta-texto {
+    font-size: 1.05rem; font-weight: 700;
+    color: var(--azul-escuro); line-height: 1.55;
+    margin-bottom: 20px;
+  }
+  .opcoes { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+  .opcao {
+    display: flex; align-items: center; gap: 12px;
+    padding: 13px 16px; border-radius: 12px;
+    border: 2px solid var(--azul-muito-claro);
+    cursor: pointer; transition: all 0.18s;
+    background: var(--branco);
+  }
+  .opcao:hover:not(.bloqueada) { border-color: var(--azul-claro); background: var(--azul-fundo); }
+  .opcao.selecionada { border-color: var(--azul-claro); background: var(--azul-fundo); }
+  .opcao.correta { border-color: var(--verde); background: #f0fdf4; }
+  .opcao.errada { border-color: var(--vermelho); background: #fef2f2; }
+  .opcao.bloqueada { cursor: default; }
+  .opcao-letra {
+    width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+    background: var(--azul-muito-claro); color: var(--azul-medio);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 0.88rem; transition: all 0.18s;
+  }
+  .opcao.selecionada .opcao-letra { background: var(--azul-claro); color: var(--branco); }
+  .opcao.correta .opcao-letra { background: var(--verde); color: var(--branco); }
+  .opcao.errada .opcao-letra { background: var(--vermelho); color: var(--branco); }
+  .opcao-texto { font-size: 0.94rem; color: var(--azul-escuro); }
+  .feedback-box {
+    border-radius: 10px; padding: 11px 15px;
+    font-size: 0.9rem; font-weight: 600; margin-bottom: 14px;
+    display: none;
+  }
+  .feedback-box.acerto { background: #f0fdf4; color: #15803d; border: 1.5px solid #86efac; }
+  .feedback-box.erro { background: #fef2f2; color: #b91c1c; border: 1.5px solid #fca5a5; }
+
+  /* ===== TELA RESULTADO ===== */
+  #tela-resultado .card { text-align: center; }
+  .resultado-icon { font-size: 3.5rem; margin-bottom: 8px; }
+  .resultado-nome { font-size: 1.1rem; color: var(--cinza-texto); margin-bottom: 4px; }
+  .resultado-nota { font-size: 2.8rem; font-weight: 900; color: var(--azul-escuro); margin-bottom: 4px; }
+  .resultado-sub { font-size: 0.88rem; color: var(--cinza-texto); margin-bottom: 20px; }
+  .resultado-stats {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 20px;
+  }
+  .stat-item { background: var(--azul-fundo); border-radius: 10px; padding: 12px 8px; }
+  .stat-num { font-size: 1.5rem; font-weight: 800; color: var(--azul-medio); }
+  .stat-label { font-size: 0.72rem; color: var(--cinza-texto); text-transform: uppercase; letter-spacing: 0.05em; }
+  .barra-acertos {
+    width: 100%; height: 12px; background: #e2e8f0;
+    border-radius: 10px; overflow: hidden; margin-bottom: 20px;
+  }
+  .barra-acertos-fill {
+    height: 100%; border-radius: 10px; transition: width 1s ease;
+    background: linear-gradient(90deg, var(--verde), #22c55e);
+  }
+
+  /* ===== RANKING ===== */
+  .ranking-titulo {
+    font-size: 1rem; font-weight: 800; color: var(--azul-escuro);
+    text-align: center; margin-bottom: 12px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .ranking-lista { list-style: none; }
+  .ranking-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 10px;
+    margin-bottom: 6px; transition: all 0.2s;
+    border: 1.5px solid transparent;
+  }
+  .ranking-item:nth-child(1) { background: #fffbeb; border-color: #fde68a; }
+  .ranking-item:nth-child(2) { background: #f8fafc; border-color: #cbd5e1; }
+  .ranking-item:nth-child(3) { background: #fff7ed; border-color: #fed7aa; }
+  .ranking-item.destaque { background: var(--azul-fundo) !important; border-color: var(--azul-claro) !important; }
+  .rank-pos { width: 28px; height: 28px; border-radius: 50%; background: var(--azul-muito-claro); color: var(--azul-medio); font-weight: 800; font-size: 0.82rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .rank-pos.ouro { background: #fde68a; color: #92400e; }
+  .rank-pos.prata { background: #e2e8f0; color: #475569; }
+  .rank-pos.bronze { background: #fed7aa; color: #92400e; }
+  .rank-nome { flex: 1; font-size: 0.92rem; font-weight: 600; color: var(--azul-escuro); }
+  .rank-pts { font-size: 0.88rem; font-weight: 800; color: var(--azul-medio); }
+  .rank-nota { font-size: 0.75rem; color: var(--cinza-texto); }
+  .ranking-vazio { text-align: center; color: var(--cinza-texto); font-size: 0.9rem; padding: 20px; }
+  .loading-ranking { text-align: center; padding: 20px; color: var(--cinza-texto); }
+
+  /* ===== MENSAGEM BLOQUEIO ===== */
+  #tela-bloqueio .card { text-align: center; }
+  .bloqueio-icon { font-size: 3rem; margin-bottom: 10px; }
+  .bloqueio-titulo { font-size: 1.2rem; font-weight: 800; color: var(--azul-escuro); margin-bottom: 8px; }
+  .bloqueio-msg { font-size: 0.9rem; color: var(--cinza-texto); margin-bottom: 20px; }
+
+  @media (max-width: 480px) {
+    .card { padding: 22px 16px; }
+    .info-grid { grid-template-columns: 1fr 1fr; }
+    .resultado-stats { grid-template-columns: 1fr 1fr 1fr; }
+    .badge { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-icon">🐾</div>
+  <div class="header-text">
+    <h1>Reprodução Animal</h1>
+    <p>Patologias do Sistema Reprodutor</p>
+  </div>
+  <div class="badge">Prof. Alírio Jr.</div>
+</div>
+
+<!-- TELA INICIAL -->
+<div id="tela-inicio" class="screen active">
+  <div class="card">
+    <div class="inicio-icon">📋</div>
+    <div class="inicio-titulo">Quiz — Patologias do SRM e SRF</div>
+    <div class="inicio-sub">Avalie seus conhecimentos sobre as patologias do sistema reprodutor masculino e feminino</div>
+
+    <div class="info-grid">
+      <div class="info-item"><div class="label">Questões</div><div class="valor">20</div></div>
+      <div class="info-item"><div class="label">Valor</div><div class="valor">5,0 pts</div></div>
+      <div class="info-item"><div class="label">Por questão</div><div class="valor">0,25</div></div>
+      <div class="info-item"><div class="label">Tempo/questão</div><div class="valor">3 min</div></div>
+    </div>
+
+    <div class="form-group">
+      <label for="input-nome">👤 Seu nome completo</label>
+      <input type="text" id="input-nome" placeholder="Digite seu nome..." autocomplete="off">
+    </div>
+
+    <div id="aviso-ja-feito" class="aviso-ja-feito">
+      ⚠️ Você já realizou este quiz. Não é possível refazê-lo.
+    </div>
+
+    <button class="btn btn-primary" id="btn-iniciar" onclick="iniciarQuiz()">
+      🚀 Iniciar Quiz
+    </button>
+  </div>
+</div>
+
+<!-- TELA QUIZ -->
+<div id="tela-quiz" class="screen">
+  <div class="card">
+    <div class="quiz-top">
+      <div class="progresso-label" id="lbl-progresso">Questão 1 de 20</div>
+      <div class="timer-box" id="timer-box">⏱ <span id="timer-display">3:00</span></div>
+    </div>
+    <div class="barra-progresso"><div class="barra-progresso-fill" id="barra-prog" style="width:0%"></div></div>
+    <div class="categoria-tag" id="categoria-tag">Patologia</div>
+    <div class="pergunta-texto" id="pergunta-texto"></div>
+    <div class="opcoes" id="opcoes-container"></div>
+    <div class="feedback-box" id="feedback-box"></div>
+    <button class="btn btn-primary" id="btn-avancar" onclick="avancarQuestao()" disabled>Avançar →</button>
+  </div>
+</div>
+
+<!-- TELA RESULTADO + RANKING -->
+<div id="tela-resultado" class="screen">
+  <div class="card">
+    <div class="resultado-icon" id="resultado-icon">🏆</div>
+    <div class="resultado-nome" id="resultado-nome"></div>
+    <div class="resultado-nota" id="resultado-nota">0,00</div>
+    <div class="resultado-sub" id="resultado-sub"></div>
+
+    <div class="barra-acertos">
+      <div class="barra-acertos-fill" id="barra-acertos-fill" style="width:0%"></div>
+    </div>
+
+    <div class="resultado-stats">
+      <div class="stat-item"><div class="stat-num" id="stat-acertos">0</div><div class="stat-label">✅ Acertos</div></div>
+      <div class="stat-item"><div class="stat-num" id="stat-erros">0</div><div class="stat-label">❌ Erros</div></div>
+      <div class="stat-item"><div class="stat-num" id="stat-pct">0%</div><div class="stat-label">📊 Aproveit.</div></div>
+    </div>
+
+    <div style="display:flex; gap:10px; margin-bottom:20px;">
+      <button class="btn btn-outline btn-sm" onclick="carregarRanking()" style="flex:1">🔄 Atualizar Ranking</button>
+    </div>
+
+    <div class="ranking-titulo" style="margin-bottom:12px;">📝 Gabarito Detalhado</div>
+    <div id="gabarito-container" style="margin-bottom:24px;"></div>
+
+    <div class="ranking-titulo">🏅 Ranking da Turma</div>
+    <div id="ranking-container"><div class="loading-ranking">Carregando ranking...</div></div>
+  </div>
+</div>
+
+<!-- TELA BLOQUEIO -->
+<div id="tela-bloqueio" class="screen">
+  <div class="card">
+    <div class="bloqueio-icon">🔒</div>
+    <div class="bloqueio-titulo">Quiz já realizado</div>
+    <div class="bloqueio-msg" id="bloqueio-msg">Você já respondeu este quiz anteriormente. Apenas uma tentativa é permitida por aluno.</div>
+    <button class="btn btn-outline" onclick="irParaRankingDireto()">📊 Ver Ranking da Turma</button>
+  </div>
+</div>
+
+<script>
+// =====================================================
+// CONFIGURAÇÃO
+// =====================================================
+const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwgSCJDvSAv_5L34IW1E7ubTG9zIh6r_b5rGw_dzpg9dMUC4T424uoe6cByhDEqVJIo/exec';
+const SHEET_NAME = 'Patologias';
+const TEMPO_POR_QUESTAO = 180; // 3 minutos em segundos
+const VALOR_TOTAL = 5.0;
+const TOTAL_QUESTOES = 20;
+
+// =====================================================
+// BANCO DE QUESTÕES
+// =====================================================
+const perguntas = [
+  // ---- MASCULINO (7 questões) ----
+  { // Q1 — gabarito A
+    cat: "Sistema Reprodutor Masculino",
+    q: "Qual estrutura embrionária é responsável pelo descenso testicular até a bolsa escrotal?",
+    opts: ["Gubernáculo", "Ducto de Müller", "Epidídimo", "Ligamento inguinal"],
+    c: 0
+  },
+  { // Q2 — gabarito B
+    cat: "Sistema Reprodutor Masculino",
+    q: "O criptorquidismo unilateral em equinos acomete predominantemente qual lado?",
+    opts: ["Direito", "Esquerdo", "Bilateral com igual frequência", "Depende da raça"],
+    c: 1
+  },
+  { // Q3 — gabarito C
+    cat: "Sistema Reprodutor Masculino",
+    q: "Qual neoplasia testicular é originada das células de sustentação dos túbulos seminíferos e pode causar efeitos estrogênicos?",
+    opts: ["Seminoma", "Teratoma", "Sertolioma", "Leydigocitoma"],
+    c: 2
+  },
+  { // Q4 — gabarito D
+    cat: "Sistema Reprodutor Masculino",
+    q: "A inflamação do pênis e do prepúcio simultaneamente é denominada:",
+    opts: ["Postite", "Balanite", "Fimose", "Balanopostite"],
+    c: 3
+  },
+  { // Q5 — gabarito A
+    cat: "Sistema Reprodutor Masculino",
+    q: "A degeneração testicular progressiva causa qual alteração espermática característica?",
+    opts: ["Oligospermia ou azoospermia", "Teratospermia exclusiva", "Hiperspermia", "Necroespermia isolada"],
+    c: 0
+  },
+  { // Q6 — gabarito B
+    cat: "Sistema Reprodutor Masculino",
+    q: "Qual é a condição causada pelo acúmulo de líquido seroso na cavidade da túnica vaginal do testículo?",
+    opts: ["Hematocele", "Hidrocele", "Varicocele", "Funiculite"],
+    c: 1
+  },
+  { // Q7 — gabarito C
+    cat: "Sistema Reprodutor Masculino",
+    q: "A vesiculite seminal por hipoplasia ou aplasia acomete com maior frequência qual espécie?",
+    opts: ["Bovinos", "Suínos", "Equinos", "Caninos"],
+    c: 2
+  },
+
+  // ---- FEMININO (13 questões) ----
+  { // Q8 — gabarito D
+    cat: "Sistema Reprodutor Feminino",
+    q: "O cisto folicular ovariano em bovinos resulta de um folículo que permanece anovulatório por mais de:",
+    opts: ["5 dias", "7 dias", "8 dias", "10 dias"],
+    c: 3
+  },
+  { // Q9 — gabarito A
+    cat: "Sistema Reprodutor Feminino",
+    q: "A ninfomania e o anestro são sinais clínicos associados principalmente a qual tipo de cisto ovariano?",
+    opts: ["Cisto folicular", "Cisto luteínico", "Cisto paraovárico", "Cisto da rete ovarii"],
+    c: 0
+  },
+  { // Q10 — gabarito B
+    cat: "Sistema Reprodutor Feminino",
+    q: "O cisto luteínico ovariano resulta de falha na ovulação com subsequente luteinização de qual estrutura?",
+    opts: ["Granulosa externa", "Teca interna", "Corpus albicans", "Cumulus oophorus"],
+    c: 1
+  },
+  { // Q11 — gabarito C
+    cat: "Sistema Reprodutor Feminino",
+    q: "Qual é o tratamento de eleição para o cisto folicular ovariano em bovinos?",
+    opts: ["PGF2α", "Estrógeno exógeno", "hCG ou GnRH", "Ocitocina"],
+    c: 2
+  },
+  { // Q12 — gabarito D
+    cat: "Sistema Reprodutor Feminino",
+    q: "A doença da novilha branca está associada a qual defeito congênito uterino?",
+    opts: ["Hipoplasia uterina", "Útero duplo", "Piometra congênita", "Aplasia segmentar do útero"],
+    c: 3
+  },
+  { // Q13 — gabarito A
+    cat: "Sistema Reprodutor Feminino",
+    q: "A piometra caracteriza-se por acúmulo de exsudato purulento no útero associado a:",
+    opts: ["Cérvix fechada e inflamação crônica", "Metrite aguda pós-parto", "Endometrite subclínica", "Hidrosalpinge bilateral"],
+    c: 0
+  },
+  { // Q14 — gabarito B
+    cat: "Sistema Reprodutor Feminino",
+    q: "O TVT (tumor de Sticker) é transmitido por qual via e apresenta lesões em formato de:",
+    opts: ["Iatrogênica e nódulos lisos", "Coito e lesões tipo couve-flor", "Vetores e úlceras planas", "Fômites e massas calcificadas"],
+    c: 1
+  },
+  { // Q15 — gabarito C
+    cat: "Sistema Reprodutor Feminino",
+    q: "Qual fármaco é indicado para o tratamento do TVT canino com posologia de 0,025mg/kg/EV 1x/semana?",
+    opts: ["Doxorrubicina", "Metotrexato", "Vincristina", "Ciclofosfamida"],
+    c: 2
+  },
+  { // Q16 — gabarito D
+    cat: "Sistema Reprodutor Feminino",
+    q: "A metrite puerperal aguda (loquiometra) ocorre principalmente em decorrência de:",
+    opts: ["Torção uterina gestacional", "Cisto folicular crônico", "Endometrose equina", "Contaminação durante o parto e inércia uterina"],
+    c: 3
+  },
+  { // Q17 — gabarito A
+    cat: "Sistema Reprodutor Feminino",
+    q: "A hipoplasia ovariana tem herança genética caracterizada como:",
+    opts: ["Autossômica recessiva de penetrabilidade incompleta", "Autossômica dominante", "Ligada ao cromossomo X", "Poligênica sem penetrância"],
+    c: 0
+  },
+  { // Q18 — gabarito B
+    cat: "Sistema Reprodutor Feminino",
+    q: "A hidrosalpinge caracteriza-se por acúmulo de qual tipo de conteúdo nas tubas uterinas?",
+    opts: ["Pus mucopurulento", "Líquido seroso", "Sangue coagulado", "Muco espesso"],
+    c: 1
+  },
+  { // Q19 — gabarito C
+    cat: "Sistema Reprodutor Feminino",
+    q: "Na égua, a disgenesia gonadal está associada à qual alteração cromossômica?",
+    opts: ["XXY", "XYY", "XO", "XXX"],
+    c: 2
+  },
+  { // Q20 — gabarito D
+    cat: "Sistema Reprodutor Feminino",
+    q: "Éguas com tumor das células da granulosa (TCG) frequentemente apresentam qual alteração de comportamento?",
+    opts: ["Apatia e anorexia severa", "Comportamento materno exacerbado", "Estro prolongado e fertilidade aumentada", "Comportamento de garanhão, anestro ou ninfomania persistente"],
+    c: 3
+  }
+];
+
+// =====================================================
+// ESTADO
+// =====================================================
+let qAtual = 0;
+let acertos = 0;
+let erros = 0;
+let nomeAluno = '';
+let timerInterval = null;
+let tempoRestante = TEMPO_POR_QUESTAO;
+let respostaSelecionada = null;
+let jaRespondeu = false;
+let respostas = [];
+
+// =====================================================
+// FUNÇÕES PRINCIPAIS
+// =====================================================
+function iniciarQuiz() {
+  const nome = document.getElementById('input-nome').value.trim();
+  if (!nome || nome.length < 3) {
+    document.getElementById('input-nome').style.borderColor = 'var(--vermelho)';
+    document.getElementById('input-nome').placeholder = 'Por favor, digite seu nome completo!';
+    return;
+  }
+  document.getElementById('input-nome').style.borderColor = '';
+
+  const chave = 'quiz_patologias_' + nome.toLowerCase().replace(/\s+/g,'_');
+  if (localStorage.getItem(chave)) {
+    nomeAluno = nome;
+    mostrarTela('tela-bloqueio');
+    document.getElementById('bloqueio-msg').textContent =
+      `Olá, ${nome}! Você já realizou este quiz anteriormente. Apenas uma tentativa é permitida por aluno.`;
+    return;
+  }
+
+  nomeAluno = nome;
+  qAtual = 0;
+  acertos = 0;
+  erros = 0;
+  respostas = [];
+  mostrarTela('tela-quiz');
+  carregarQuestao();
+}
+
+function carregarQuestao() {
+  const p = perguntas[qAtual];
+  jaRespondeu = false;
+  respostaSelecionada = null;
+
+  document.getElementById('lbl-progresso').textContent = `Questão ${qAtual + 1} de ${TOTAL_QUESTOES}`;
+  document.getElementById('barra-prog').style.width = `${(qAtual / TOTAL_QUESTOES) * 100}%`;
+  document.getElementById('categoria-tag').textContent = p.cat;
+  document.getElementById('pergunta-texto').textContent = p.q;
+  document.getElementById('btn-avancar').disabled = true;
+
+  const fb = document.getElementById('feedback-box');
+  fb.style.display = 'none';
+  fb.className = 'feedback-box';
+
+  const letras = ['A', 'B', 'C', 'D'];
+  const cont = document.getElementById('opcoes-container');
+  cont.innerHTML = '';
+  p.opts.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'opcao';
+    div.id = `opcao-${i}`;
+    div.innerHTML = `<div class="opcao-letra">${letras[i]}</div><div class="opcao-texto">${opt}</div>`;
+    div.onclick = () => selecionarOpcao(i);
+    cont.appendChild(div);
+  });
+
+  iniciarTimer();
+}
+
+function selecionarOpcao(idx) {
+  if (jaRespondeu) return;
+  respostaSelecionada = idx;
+  document.querySelectorAll('.opcao').forEach(o => o.classList.remove('selecionada'));
+  document.getElementById(`opcao-${idx}`).classList.add('selecionada');
+  document.getElementById('btn-avancar').disabled = false;
+}
+
+function confirmarResposta() {
+  if (jaRespondeu) return;
+  jaRespondeu = true;
+  clearInterval(timerInterval);
+
+  const p = perguntas[qAtual];
+  const correta = p.c;
+
+  // Apenas contabiliza — sem revelar gabarito ou feedback visual
+  if (respostaSelecionada === correta) {
+    acertos++;
+  } else {
+    erros++;
+  }
+
+  // Registra para exibição no gabarito final
+  respostas.push({ q: qAtual, sel: respostaSelecionada, cor: correta });
+
+  document.getElementById('btn-avancar').disabled = false;
+}
+
+function avancarQuestao() {
+  if (!jaRespondeu && respostaSelecionada !== null) {
+    confirmarResposta();
+  }
+  if (!jaRespondeu && respostaSelecionada === null) {
+    // Tempo esgotado sem resposta — contabiliza como erro silenciosamente
+    clearInterval(timerInterval);
+    erros++;
+    respostas.push({ q: qAtual, sel: null, cor: perguntas[qAtual].c });
+    jaRespondeu = true;
+  }
+
+  qAtual++;
+  if (qAtual < TOTAL_QUESTOES) {
+    carregarQuestao();
+  } else {
+    finalizarQuiz();
+  }
+}
+
+function iniciarTimer() {
+  tempoRestante = TEMPO_POR_QUESTAO;
+  atualizarDisplayTimer();
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    tempoRestante--;
+    atualizarDisplayTimer();
+    if (tempoRestante <= 0) {
+      clearInterval(timerInterval);
+      if (!jaRespondeu) {
+        jaRespondeu = true;
+        erros++;
+        respostas.push({ q: qAtual, sel: null, cor: perguntas[qAtual].c });
+        document.getElementById('btn-avancar').disabled = false;
+      }
+    }
+  }, 1000);
+}
+
+function atualizarDisplayTimer() {
+  const min = Math.floor(tempoRestante / 60);
+  const seg = tempoRestante % 60;
+  document.getElementById('timer-display').textContent = `${min}:${seg.toString().padStart(2,'0')}`;
+  const box = document.getElementById('timer-box');
+  box.className = tempoRestante <= 30 ? 'timer-box urgente' : 'timer-box';
+}
+
+function finalizarQuiz() {
+  clearInterval(timerInterval);
+  const pct = Math.round((acertos / TOTAL_QUESTOES) * 100);
+  const nota = ((acertos / TOTAL_QUESTOES) * VALOR_TOTAL).toFixed(2);
+
+  // Salvar no localStorage
+  const chave = 'quiz_patologias_' + nomeAluno.toLowerCase().replace(/\s+/g,'_');
+  localStorage.setItem(chave, JSON.stringify({ acertos, erros, nota, data: new Date().toISOString() }));
+
+  // Preencher resultado
+  document.getElementById('resultado-nome').textContent = nomeAluno;
+  document.getElementById('resultado-nota').textContent = nota.replace('.', ',');
+  document.getElementById('resultado-sub').textContent = `${acertos} de ${TOTAL_QUESTOES} questões corretas`;
+  document.getElementById('stat-acertos').textContent = acertos;
+  document.getElementById('stat-erros').textContent = erros;
+  document.getElementById('stat-pct').textContent = pct + '%';
+
+  const icones = pct >= 80 ? '🏆' : pct >= 60 ? '👏' : '📚';
+  document.getElementById('resultado-icon').textContent = icones;
+
+  setTimeout(() => {
+    document.getElementById('barra-acertos-fill').style.width = pct + '%';
+  }, 300);
+
+  mostrarTela('tela-resultado');
+
+  // Gabarito detalhado
+  renderizarGabarito();
+
+  // Enviar para Google Sheets
+  enviarResultado(nota, pct);
+  carregarRanking();
+}
+
+async function enviarResultado(nota, pct) {
+  const agora = new Date();
+
+  // Google Apps Script requer form-urlencoded via no-cors OU parâmetros GET
+  // Usamos GET com parâmetros para garantir compatibilidade total
+  const params = new URLSearchParams({
+    acao: 'registrar',
+    nome: nomeAluno,
+    pontuacao: nota,
+    acertos: acertos,
+    erros: erros,
+    data: agora.toLocaleDateString('pt-BR'),
+    hora: agora.toLocaleTimeString('pt-BR'),
+    aba: SHEET_NAME
+  });
+
+  try {
+    // Tentativa 1: fetch POST com form-urlencoded (mais compatível com GAS)
+    await fetch(GOOGLE_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: params.toString()
+    });
+  } catch(e) {
+    try {
+      // Tentativa 2: GET com parâmetros na URL
+      await fetch(`${GOOGLE_SCRIPT_URL}?${params.toString()}`, {
+        method: 'GET',
+        mode: 'no-cors'
+      });
+    } catch(e2) {
+      console.warn('Erro ao enviar resultado:', e2);
+    }
+  }
+}
+
+async function carregarRanking() {
+  const cont = document.getElementById('ranking-container');
+  cont.innerHTML = '<div class="loading-ranking">⏳ Carregando ranking...</div>';
+  try {
+    const resp = await fetch(`${GOOGLE_SCRIPT_URL}?acao=ranking&aba=${SHEET_NAME}&t=${Date.now()}`, {
+      method: 'GET'
+    });
+    if (!resp.ok) throw new Error('Resposta inválida');
+    const dados = await resp.json();
+    renderizarRanking(dados);
+  } catch(e) {
+    cont.innerHTML = '<div class="ranking-vazio">⚠️ Não foi possível carregar o ranking.<br>Verifique se o Apps Script está publicado corretamente.</div>';
+  }
+}
+
+function renderizarGabarito() {
+  const letras = ['A', 'B', 'C', 'D'];
+  const cont = document.getElementById('gabarito-container');
+  let html = '';
+  respostas.forEach((r, i) => {
+    const p = perguntas[r.q];
+    const acertou = r.sel === r.cor;
+    const cor = acertou ? '#f0fdf4' : '#fef2f2';
+    const borda = acertou ? '#86efac' : '#fca5a5';
+    const icone = acertou ? '✅' : '❌';
+    const selLetra = r.sel !== null ? letras[r.sel] : '—';
+    const corLetra = letras[r.cor];
+    html += `<div style="background:${cor};border:1.5px solid ${borda};border-radius:10px;padding:11px 14px;margin-bottom:8px;text-align:left;">
+      <div style="font-size:0.78rem;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">${icone} Questão ${i + 1} · ${p.cat}</div>
+      <div style="font-size:0.9rem;font-weight:600;color:#0d2b5e;margin-bottom:6px;">${p.q}</div>
+      <div style="font-size:0.83rem;color:#475569;">Sua resposta: <strong>${selLetra}${r.sel !== null ? ' — ' + p.opts[r.sel] : ' (não respondida)'}</strong></div>
+      ${!acertou ? `<div style="font-size:0.83rem;color:#15803d;margin-top:3px;">✔ Correta: <strong>${corLetra} — ${p.opts[r.cor]}</strong></div>` : ''}
+    </div>`;
+  });
+  cont.innerHTML = html;
+}
+
+function renderizarRanking(dados) {
+  const cont = document.getElementById('ranking-container');
+  if (!dados || dados.length === 0) {
+    cont.innerHTML = '<div class="ranking-vazio">Nenhum resultado registrado ainda.</div>';
+    return;
+  }
+  const medalhas = ['ouro', 'prata', 'bronze'];
+  let html = '<ul class="ranking-lista">';
+  dados.slice(0, 10).forEach((item, i) => {
+    const destaque = item.nome && item.nome.toLowerCase() === nomeAluno.toLowerCase() ? ' destaque' : '';
+    const classe = medalhas[i] || '';
+    const nota = parseFloat(item.pontuacao || 0).toFixed(2).replace('.', ',');
+    const pct = item.percentual ? `${item.percentual}%` : '';
+    html += `<li class="ranking-item${destaque}">
+      <div class="rank-pos ${classe}">${i + 1}</div>
+      <div class="rank-nome">${item.nome || '—'}</div>
+      <div style="text-align:right">
+        <div class="rank-pts">${nota} pts</div>
+        <div class="rank-nota">${pct}</div>
+      </div>
+    </li>`;
+  });
+  html += '</ul>';
+  cont.innerHTML = html;
+}
+
+function irParaRankingDireto() {
+  mostrarTela('tela-resultado');
+  document.getElementById('resultado-nome').textContent = nomeAluno;
+  document.getElementById('resultado-nota').textContent = '—';
+  document.getElementById('resultado-sub').textContent = 'Resultado já registrado anteriormente';
+  document.getElementById('resultado-icon').textContent = '🔒';
+  document.getElementById('stat-acertos').textContent = '—';
+  document.getElementById('stat-erros').textContent = '—';
+  document.getElementById('stat-pct').textContent = '—';
+  carregarRanking();
+}
+
+function mostrarTela(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// Verificar bloqueio ao digitar nome
+document.getElementById('input-nome').addEventListener('blur', function() {
+  const nome = this.value.trim();
+  if (nome.length >= 3) {
+    const chave = 'quiz_patologias_' + nome.toLowerCase().replace(/\s+/g,'_');
+    if (localStorage.getItem(chave)) {
+      document.getElementById('aviso-ja-feito').style.display = 'block';
+      document.getElementById('btn-iniciar').disabled = true;
+    } else {
+      document.getElementById('aviso-ja-feito').style.display = 'none';
+      document.getElementById('btn-iniciar').disabled = false;
+    }
+  }
+});
+</script>
+</body>
+</html>
